@@ -1,0 +1,15 @@
+{
+  "name":"ascii-eyes",
+  "private":true,
+  "scripts":{"dev":"next dev --webpack","build":"next build --webpack","test":"playwright test"},
+  "dependencies":{
+    "next":"16.5.3","react":"^19.2.0","react-dom":"^19.2.0",
+    "@fontsource/instrument-serif":"^5.2.0","@fontsource-variable/manrope":"^5.2.0",
+    "lucide-react":"latest"
+  },
+  "devDependencies":{
+    "tailwindcss":"^4.1.0","@tailwindcss/postcss":"^4.1.0",
+    "@types/node":"^24","@types/react":"^19","@types/react-dom":"^19",
+    "typescript":"^5.9.0","@playwright/test":"latest"
+  }
+}
