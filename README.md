@@ -7,6 +7,17 @@ the eyelids, shadows and reflections.
 
 ![ASCII EYES studio and interactive character portrait](docs/studio.webp)
 
+## Windows desktop download
+
+The native Windows edition is in release testing. When approved,
+[`ASCII-EYES-Setup.exe` will be available on GitHub Releases](https://github.com/lavish306/ascii-eyes/releases).
+There is no public installer yet. See the [Windows instructions](desktop/RELEASE.md)
+and [desktop build guide](desktop/README.md).
+
+The desktop app works on local files, with no account or generation quota.
+It saves stills as PNG and movies as MP4. The remaining instructions on
+this page cover the web studio.
+
 ## Make a portrait
 
 Choose a clear front-facing photograph or a close-up with both eyes in

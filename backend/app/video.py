@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import subprocess as sp
+import sys
 from tempfile import TemporaryDirectory, TemporaryFile
 from typing import Iterable
 
@@ -54,7 +55,8 @@ def stream(frames: Iterable[Image.Image], path: Path, *, audio=True, track=None,
             "-movflags", "+faststart", str(path)]
     with TemporaryFile() as errors:
         try:
-            proc = sp.Popen(args, stdin=sp.PIPE, stdout=sp.DEVNULL, stderr=errors)
+            proc = sp.Popen(args, stdin=sp.PIPE, stdout=sp.DEVNULL, stderr=errors,
+                            creationflags=sp.CREATE_NO_WINDOW if getattr(sys,"frozen",False) and os.name=="nt" else 0)
             try:
                 count = 0
                 for frame in frames:

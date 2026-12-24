@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess as sp
+import sys
 from tempfile import TemporaryDirectory
 
 from .config import Problem, SECONDS
@@ -16,7 +17,7 @@ PACKETS = "a9d23bd4e3abcac73863320b71bdea2a176077a502f8922de17b2e7bd1dd6498"
 
 def tool(name: str) -> str:
     local = ROOT / "runtime" / (name + ".exe")
-    binary = str(local) if local.is_file() else shutil.which(name)
+    binary = str(local) if local.is_file() else (None if getattr(sys,"frozen",False) else shutil.which(name))
     if not binary:
         raise Problem("dependency", f"Install {name} first.")
     return binary
@@ -25,7 +26,8 @@ def tool(name: str) -> str:
 def execute(name: str, *args: str | Path) -> str:
     try:
         return sp.run([tool(name), "-v", "error", *args], check=True, timeout=120,
-                      stdin=sp.DEVNULL, capture_output=True, text=True).stdout
+                       stdin=sp.DEVNULL, capture_output=True, text=True, encoding="utf8",
+                       creationflags=sp.CREATE_NO_WINDOW if getattr(sys,"frozen",False) and os.name=="nt" else 0).stdout
     except (OSError, sp.SubprocessError) as exc:
         raise Problem("media", f"{name} failed to process the media.") from exc
 

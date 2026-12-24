@@ -19,8 +19,16 @@ class Atlas:
 def calibrate(theme: Theme) -> Atlas:
     if not 120 <= theme.columns <= 320:
         raise Problem("grid", "Choose 120–320 columns.")
+    filename = theme.font
+    if filename == "consolab.ttf":
+        import sys
+        if getattr(sys, "frozen", False):
+            import os
+            from pathlib import Path
+            windows = Path(os.environ["SystemRoot"])/"Fonts"/filename
+            filename = str(windows if windows.is_file() else Path(sys._MEIPASS)/"fonts/IBMPlexMono-Bold.ttf")
     try:
-        font = ImageFont.truetype(theme.font, 64)
+        font = ImageFont.truetype(filename, 64)
     except OSError as exc:
         raise Problem("font", "Supply an installed monospace TrueType font.") from exc
     advance = font.getlength("M")
