@@ -17,7 +17,10 @@ Gyan's Windows essentials build 9.1, configured with --enable-gpl,
 `ffmpeg -buildconf` to see the complete configuration. FFmpeg is copyright
 the FFmpeg developers. See GPL-3.0.txt and the corresponding-source
 requirements in the Windows build documentation.
-https://www.gyan.dev/ffmpeg/builds/ · https://ffmpeg.org/
+The [9.1 build](https://github.com/GyanD/codexffmpeg/releases/tag/9.1)
+identifies [FFmpeg commit 74e4393595](https://github.com/FFmpeg/FFmpeg/commit/74e4393595).
+That snapshot alone does not cover all statically linked libraries.
+See the [build guide](README.md#publication-gates) before redistribution.
 
 Python is distributed under the PSF licence. NumPy, Pillow, OpenCV,
 Matplotlib, MediaPipe 0.10.33 and their dependencies retain their respective

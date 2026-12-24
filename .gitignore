@@ -12,6 +12,11 @@ runtime/*
 !frontend/public/study.webp
 !frontend/public/guide-[0-4].jpg
 !docs/studio.webp
+!docs/windows-studio.webp
+!docs/windows-guide.webp
+!docs/windows-preview.webp
+*.exe
+*.exe.sha256
 *.mp4
 *.task
 private-reference/
@@ -36,6 +41,7 @@ playwright-report/
 *.pfx
 *.p12
 *.wav
+*.flac
 *.mp3
 *.aac
 *.mov

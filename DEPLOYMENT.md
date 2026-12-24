@@ -18,7 +18,7 @@ has not been established.
 
 ## Build and start
 
-1. Follow the [installation steps](README.md#run-locally). Use a dedicated
+1. Follow the [installation steps](WEB.md#run-locally). Use a dedicated
    service identity. Restrict access to the spool and secrets. Use a disk
    that supports SQLite locking and hard links. Keep development and
    production storage separate and outside web roots and backups.
