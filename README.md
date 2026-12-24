@@ -4,10 +4,16 @@ Turn your photographs into ASCII art and cinematic videos.
 
 **[Download ASCII EYES V1.1 for Windows](https://github.com/lavish306/ascii-eyes/releases/download/v1.1.0/ASCII-EYES-Setup.exe)**
 
-For **64-bit Windows 10 (1809 or later) and Windows 11** with media support.
-Python and FFmpeg are included.
+## Watch the Launch Trailer
+
+[![Watch the ASCII EYES V1.1 launch trailer — a photograph turning into ASCII characters](docs/launch-trailer.webp)](https://github.com/lavish306/ascii-eyes/releases/download/v1.1.0/ASCII-EYES-V1.1-Launch-Trailer.mp4)
+
+I made this [40-second trailer](https://github.com/lavish306/ascii-eyes/releases/download/v1.1.0/ASCII-EYES-V1.1-Launch-Trailer.mp4) to show how a single photo becomes a moving ASCII portrait.
 
 ## How to install
+
+For **64-bit Windows 10 (1809 or later) and Windows 11** with media support.
+Python and FFmpeg are included.
 
 1. Download `ASCII-EYES-Setup.exe` using the link above.
 2. Open it and follow the installation steps.
