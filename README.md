@@ -4,14 +4,11 @@ Turn your photographs into ASCII art and cinematic videos.
 
 **Want to try it?**
 
-**Download for Windows:** V1.1 is still in testing. The installer isn't public yet.
-It will be on [GitHub Releases](https://github.com/lavish306/ascii-eyes/releases).
+**[Download ASCII EYES V1.1 for Windows](https://github.com/lavish306/ascii-eyes/releases/download/v1.1.0/ASCII-EYES-Setup.exe)**
 
 ## How to install
 
-Once the pre-release is available:
-
-1. Download `ASCII-EYES-Setup.exe` from the release page under **Assets**.
+1. Use the link above to download `ASCII-EYES-Setup.exe` directly from GitHub.
 2. Open the downloaded file.
 3. Follow the installation steps.
 4. Open **ASCII EYES** from the Start menu.
@@ -19,8 +16,7 @@ Once the pre-release is available:
 
 Python and FFmpeg come with the app. You don't need to install them separately.
 
-The app is for **64-bit Windows 10 and 11** with media support. I've tested
-the app on Windows 10. Windows 11 and a second computer are still on my list.
+The app is for **64-bit Windows 10 and 11** with media support. I've tested it on Windows 10.
 The installer is unsigned, so Windows may show a warning.
 
 ## What does it do?
@@ -48,9 +44,9 @@ It works offline. There's no account or limit on how many portraits you can make
 
 ## Project status
 
-V1.1 adds the Photo Guide, playback controls and saved preferences.
-I'm checking the installer and the licences for the software it includes
-before sharing it. Here's [what I've tested](desktop/TEST-REPORT.md).
+I've released [ASCII EYES Desktop V1.1](https://github.com/lavish306/ascii-eyes/releases/tag/v1.1.0)
+as a public pre-release. I added the Photo Guide, playback controls and saved preferences.
+Here's [what I've tested](desktop/TEST-REPORT.md).
 
 ## For developers
 
