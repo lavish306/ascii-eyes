@@ -1,40 +1,54 @@
-# ASCII EYES for Windows 1.1.0 — release candidate
+# ASCII EYES Desktop V1.1 for Windows
 
-For Windows 10 (1809 or newer) and Windows 11 on x64. Use a standard
-Windows installation with media support. No account, browser, Python,
-FFmpeg installation or internet connection is required to render.
+[Download the installer](https://github.com/lavish306/ascii-eyes/releases/download/v1.1.0/ASCII-EYES-Setup.exe)
+for 64-bit Windows 10 (1809 or later) or Windows 11 with media support.
+Version 1.1.0 is a public pre-release. It runs offline and includes Python and FFmpeg.
 
-1. Download `ASCII-EYES-Setup.exe` and its `.sha256` file. Check the
-   installer with `Get-FileHash .\ASCII-EYES-Setup.exe -Algorithm SHA256`
-   in PowerShell. Stop if it differs or Windows reports a threat.
-2. Open the installer. Choose whether to create a desktop shortcut.
-3. Launch **ASCII EYES** from Start. Choose a clear photograph with both
-   eyes visible. Select a still image or a 15-second film. For a film,
-   optionally choose a local recording you have permission to use.
-4. Choose **Create**, then **Save as** to keep the finished PNG or MP4.
-   Save before replacing the photograph, rendering again or closing.
-   Existing files are never replaced. Rendering speed depends on your PC.
+## Check the download
 
-Uninstall from Settings → Apps → ASCII EYES. Save your work in your
-personal folders, outside the installation directory.
+The installer is unsigned. To check it, open PowerShell in your download
+folder and run `Get-FileHash .\ASCII-EYES-Setup.exe -Algorithm SHA256`.
+Compare the result with the [published SHA-256 checksum](https://github.com/lavish306/ascii-eyes/releases/download/v1.1.0/ASCII-EYES-Setup.exe.sha256).
+Stop if they differ or Windows reports a threat.
 
-### New in 1.1
+Open the installer and follow the prompts. The desktop shortcut is optional.
+Start **ASCII EYES** from the Start menu.
 
-Studio, Photo Guide and About share one window. The Photo Guide includes
-the five original examples and a prompt you can copy. Switching pages keeps
-your photograph and result. Video playback pauses when you leave Studio.
-Play, pause, seek and replay from the preview. Use Ctrl+O to open a photo,
-Ctrl+1 for a film, Ctrl+2 for a still, Ctrl+Enter to create, Esc to cancel
-and Ctrl+S to save.
+## Create and save
 
-If you have permission to use the original Ruposh recording, place the
-verified project recording at `%LOCALAPPDATA%\ASCII EYES\Ruposh.m4a`
-before launching. Only the exact recording is recognised automatically.
-Choose **Replace** to change it, **Remove** for silence or **Use Ruposh**
-to restore it. Other recordings can be selected manually. A selection
-lasts for this session. Without the verified recording the app starts silent.
-Your last format, built-in typeface and column count are remembered locally.
+Choose a photo with both eyes in focus. The **Photo Guide** has five examples
+and a prompt you can copy. You can switch pages without losing your photo or
+preview. Leaving Studio pauses playback.
 
-This build is unsigned. The private music and reference film are excluded.
-Consolas Bold is used when available; the bundled IBM Plex Mono Bold
-fallback changes the appearance of individual characters.
+- **Moving portrait:** Click **Create video**. Play, pause, seek or replay the
+  15-second preview, then click **Save MP4 as…**.
+- **Still image:** Pick a typeface and column count, click **Create image**,
+  then **Save PNG as…**. If Consolas Bold is missing, the app uses IBM Plex Mono Bold.
+
+Choose a new filename outside the install folder. The app won't overwrite
+files. Save before you change photos, render again or close the app.
+Your format, built-in typeface and column count carry over to the next session.
+
+## Music
+
+No music is bundled. Use **Add soundtrack…** to choose an MP3, M4A, WAV or
+FLAC file you have permission to use. It needs at least 15 seconds of audio.
+**Replace** changes the track and **Remove** makes the next video silent.
+Your choice lasts until you close the app.
+
+If you have permission to use the original Ruposh recording, put it at
+`%LOCALAPPDATA%\ASCII EYES\Ruposh.m4a` before opening the app. Only that
+exact recording loads automatically. **Use Ruposh** restores it.
+Without it, the app starts silent.
+
+## Shortcuts
+
+| Action | Keys |
+| --- | --- |
+| Open a photo | Ctrl+O |
+| Moving portrait / still image | Ctrl+1 / Ctrl+2 |
+| Create | Ctrl+Enter |
+| Cancel a render | Esc |
+| Save | Ctrl+S |
+
+To uninstall, go to **Settings → Apps → ASCII EYES**.

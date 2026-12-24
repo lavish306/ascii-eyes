@@ -1,96 +1,85 @@
-# Windows edition
+# Building the Windows app
 
-[Installation and use](RELEASE.md) · [Test report](TEST-REPORT.md) · [Third-party software](NOTICES.md)
+[Windows guide](RELEASE.md) · [V1.1 test results](TEST-REPORT.md) · [Third-party notices](NOTICES.md)
 
-## Architecture
+## How it works
 
-The web studio starts with a static Next.js build served by FastAPI.
-Uploads enter a private SQLite queue; a worker runs `make_video` and
-exposes a verified result via signed URLs. Development and production
-have different admission and audio policies. None of these web services,
-secrets, settings or quotas belong in a desktop installation.
+I built the desktop app with Qt Widgets. It uses the [web studio's renderer](../WEB.md#how-it-works)
+directly. You don't need Node.js, a server or a database.
 
-`desktop.launch` instead starts a Qt Widgets window. It reads local photos
-through the existing size, format and orientation checks. A spawned process
-calls `scripts.render_image.run` for stills or `backend.app.pipeline.make_video`
-for films. Its one-way pipe reports stages and actual frame counts. A Windows
-Job Object ties encoder lifetime to the worker. Each render uses a private
-temporary directory; cancelling stops the process and removes its workspace.
-Unexpected power loss may leave an `ascii-eyes-*` directory in `%TEMP%`.
-Save As uses exclusive file creation. Normal close discards unsaved previews.
+`desktop.launch` opens the window. After checking the photo's size, format
+and orientation, the app starts a worker for each render. It calls
+`scripts.render_image.run` for stills or `backend.app.pipeline.make_video`
+for videos. The worker sends the current stage and frame count over a pipe.
 
-The model, OpenCV cascades, fonts, image libraries, Qt playback plugin,
-Python runtime and FFmpeg tools travel with the executable. PyInstaller
-uses a directory bundle so DLLs can be replaced and startup does not
-extract a second install tree. Inno Setup creates one per-user installer.
-WebEngine is a build dependency because that wheel owns the PySide6
-package bootstrap in this release. The application does not import or
-ship a browser engine.
+A Windows Job Object stops the encoder with the worker. Cancelling clears
+the temporary folder. A power loss can leave `ascii-eyes-*` folders in
+`%TEMP%`. Save As creates a new file. Closing the app discards unsaved previews.
 
-The desktop environment pins MediaPipe 0.10.33 separately because newer
-Windows packages include a usage-metrics uploader. The model hash, five
-shots, timing, partial blink and glyph algorithm are shared. Different
-inference runtimes may return slightly different coordinates. Do not
-assume byte-identical results across computers. The desktop app includes
-no private reference files. Audio is optional: the selected recording
-is decoded locally to a 15-second stereo WAV, then muxed once as AAC.
-Only the fingerprinted recording has its measured 72 ms lead trimmed.
-The default file is user-supplied, outside the installation directory.
-`%LOCALAPPDATA%\ASCII EYES\studio.ini` holds the format, bundled or
-system typeface choice and column count. No photos, custom file paths,
-email addresses or usage history are stored in preferences.
-
-The build copies the approved five guide images, emblem and About
-illustration, and extracts the website's static captions, prompt and story
-into `website.json`. It needs neither Node nor a running website. The
-installer audit checks each packaged picture against the original.
+The app saves the format, built-in font choice and column count in
+`%LOCALAPPDATA%\ASCII EYES\studio.ini`. It doesn't save photos or custom file paths there.
+It converts local music to a 15-second stereo WAV, then encodes it once as
+AAC. Only the verified Ruposh recording gets its 72 ms quiet start trimmed.
 
 ## Build on Windows x64
 
-Use a clean checkout with 64-bit CPython 3.15, its `py` launcher, PowerShell
-7 and [Inno Setup 7.1.1 x64](https://github.com/jrsoftware/issrc/releases/tag/is-7_1_1).
-Verify the compiler installer signature and SHA-256
+Use a clean checkout, 64-bit CPython 3.15 with the `py` launcher, PowerShell 7
+and [Inno Setup 7.1.1 x64](https://github.com/jrsoftware/issrc/releases/tag/is-7_1_1).
+Check the compiler installer's signature and SHA-256:
 `8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0`.
-Run from the repository root:
+
+Run these commands from the repository root. Use a fresh environment for
+each release. Before the second command, check that `runtime/ffmpeg.exe`,
+`runtime/ffprobe.exe` and `runtime/models/face_landmarker.task` exist.
+Copy missing files from `runtime/desktop-assets/runtime/`, keeping the same paths.
 
 ```powershell
 .\desktop\build.ps1 -Compiler 'C:\path\to\ISCC.exe' -Environment runtime\desktop-clean
 .\runtime\desktop-clean\Scripts\python -m desktop.smoke
 ```
 
-Use a fresh environment path for release builds. The build downloads
-pinned wheels, verifies the model, font, licence and media-tool hashes,
-and checks native imports before packaging. It can reuse matching files
-in `runtime`. The smoke test requires `runtime/ffmpeg.exe`,
-`runtime/ffprobe.exe` and `runtime/models/face_landmarker.task` for the
-source renderer. Copy them from `runtime/desktop-assets/runtime/` if absent.
-It automates the UI with local dialog selections and a real render.
+The [build script](build.ps1) installs pinned packages, checks native imports
+and verifies the model, fonts, licences and media tools by hash. It reuses
+matching files in `runtime/`. The smoke test uses the UI to render a real photo.
 
-`desktop/__init__.py` supplies the product version. Update the notes with
-each release. `runtime/release/` contains the installer, SHA-256 sidecar
-and release notes. The process is repeatable; compiler timestamps can
-change the hash. Only use artifacts from a successful build.
+PyInstaller keeps the DLLs replaceable in a directory bundle. Inno Setup
+packages it for the current user. A successful build puts the installer,
+checksum and release notes in `runtime/release/`. The version comes from
+[`desktop/__init__.py`](__init__.py).
 
-For missing libraries inspect `runtime/desktop-build/ASCII-EYES/warn-ASCII-EYES.txt`,
-`desktop/audit.py` and the installed `_internal` directory. Use the bundled
-`_internal\runtime\ffmpeg.exe -version` and `-encoders` to diagnose codecs.
-For installation diagnostics add `/LOG="C:\path\to\install.log"` to Setup.
-Keep logs private. Never disable Defender. Investigate detections before
-distribution and submit suspected false positives to the security vendor.
+### Dependencies
 
-## Publication gates
+- I pinned MediaPipe 0.10.33 because newer Windows packages include a
+  usage-metrics uploader. Check landmark positions before changing versions.
+- The WebEngine wheel supplies part of the PySide6 startup code at build time.
+  The app doesn't ship a browser engine.
+- The build bundles Python, the model, OpenCV cascades, fonts, image and
+  playback libraries and FFmpeg. It copies the five guide photos, emblem and
+  About illustration, and reads the web copy into `website.json`.
+  The [audit](audit.py) compares the images with the originals.
 
-Before uploading any installer, verify on fresh Windows 10 and 11 x64
-machines without build tools, disconnected from the internet. Exercise
-Start, shortcuts, image selection, a still, a film with and without audio,
-progress, cancellation, playback, saving, restart and removal. Verify that
-originals and exports survive. Check the final signed or unsigned file
-against its checksum. Signing changes the file; regenerate the checksum.
+## Troubleshooting
 
-Review the exact third-party binaries and model redistribution terms,
-including Microsoft runtime files and Qt Multimedia's codec libraries.
-Provide the complete corresponding source and build material required
-for the exact FFmpeg GPL build, including its libraries, and LGPL components
-alongside the release. Upstream project links alone do not fulfil this
-obligation. Keep the release private until these checks are complete.
-Never commit build output, private media or signing credentials.
+For missing libraries, check `runtime/desktop-build/ASCII-EYES/warn-ASCII-EYES.txt`,
+`desktop/audit.py` and the installed `_internal` folder. Check codecs with
+`_internal\runtime\ffmpeg.exe -version` and `-encoders`.
+
+For an install log, pass `/LOG="C:\path\to\install.log"` to Setup. Keep logs
+private. Never disable Defender. Investigate detections before distributing
+a build and report suspected false positives to the security vendor.
+
+## Release checklist
+
+1. Test offline on clean Windows 10 and 11 x64 machines without build tools.
+   Check installation, shortcuts, photo selection, stills, videos with and
+   without audio, progress, cancellation, playback, saving and restart.
+   Uninstall and check that originals and exports are intact.
+2. Review redistribution rights for the exact model and binaries, including
+   Microsoft runtimes and Qt Multimedia codecs. Include the complete
+   corresponding source and build materials for FFmpeg, its linked libraries
+   and the LGPL components. Links to project homepages alone aren't enough.
+3. Update the release notes. Verify the final installer against its checksum.
+   Build timestamps can change the hash. Regenerate it after signing.
+
+Keep new builds private until the checks pass. Never commit build output,
+private media or signing credentials.

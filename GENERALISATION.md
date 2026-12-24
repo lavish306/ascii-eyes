@@ -1,27 +1,23 @@
-# Private input evaluation
+# Testing the renderer with private photos
 
-## Independent photograph workflow
+I use [`scripts/evaluate.py`](scripts/evaluate.py) to compare two motion
+profiles on the same photos. This test covers the nine-second sequence.
+It needs the [local setup](WEB.md#run-locally) and the private reference
+audio for video encoding. The public repository doesn't include that audio.
 
-**Current coverage: one supplied close-up, no additional people, no full-face
-photographs.** No cross-person result is available. The existing reference in
-the inbox is a control. Keep its subject code `reference` for any derivatives.
+## Prepare the photos
 
-`reference-01/001` completed validation, cascade detection (weaker margin
-3.58), paired landmark checks, static rendering, motion, encoding and full
-decode. The trial matched the standalone CLI video byte-for-byte. The right
-brow reaches the frame boundary and the softer outer corner remains uncertain.
-The sampled partial blink and reflections remain readable. Normal-speed
-human acceptance is pending. No failed real-photo cases in this one-case
-batch; there is no estimate of cross-person reliability.
+Only use JPG, PNG or WebP photos with the person's permission for local
+processing. Use anonymous filenames. Create these folders as needed:
 
-1. Use only consented still JPG, PNG or WebP photos. Place them in
-   `runtime/evaluation/inbox/full-face/` or `runtime/evaluation/inbox/close-up/`.
-   These labels describe the source, not a detector override. Create the
-   folders if absent. Use anonymous filenames.
-2. Beside `p01.jpg`, create `p01.jpg.json` with the following structure. Confirm
-   consent only when the person has authorised this local processing. Reuse
-   the same anonymous subject code for all images of one person. Enter relevant
-   characteristics manually; leave unknown values unspecified.
+- `runtime/evaluation/inbox/full-face/`
+- `runtime/evaluation/inbox/close-up/`
+
+The folders describe the framing. They don't change how detection works.
+For `p01.jpg`, save the following as `p01.jpg.json` beside the photo.
+Set `consent` to `true` only with permission. The script checks this before
+decoding. Use the same anonymous code for every photo of one person.
+Use `reference` for variations of the original test photo.
 
 ```json
 {
@@ -36,88 +32,75 @@ batch; there is no estimate of cross-person reliability.
 }
 ```
 
-3. From the project root, run sequentially with fresh labels:
+Enter characteristics by hand. Leave unknown values unspecified.
+Never infer someone's identity from a photo.
+
+## Run the comparison
+
+Run these commands one at a time from the project root. Use new labels
+for each run.
 
 ```powershell
 .\.venv\Scripts\python -m scripts.evaluate approved-01
 .\.venv\Scripts\python -m scripts.evaluate trial-01 --precision
 ```
 
-4. Look in `runtime/evaluation/runs/<label>/index.json`. Match cases across
-   runs by input SHA-256 in `NNN/report.json`. Count unique consented subject
-   codes separately from photographs. Deduplicate matching files. Never infer
-   subject identity from an image. Record rejections in the denominator.
-5. Compare `overview.png`, then inspect `upright.png`, `landmarks.png` (cyan
-   eye boxes, yellow lids, green iris, orange brows, white crop), `crop.png`
-   and `static.png` at native size. Confirm placement against the source.
-   Reject clipped or misregistered contours even after successful detection.
-6. Check `trajectory.png` and `trajectory.csv` for both opening profiles.
-   These are commanded horizontal offsets projected into output pixels,
-   not independently tracked pupil measurements. Inspect `decoded/contact.png`,
-   each shot sheet, decoded PNGs and `decoded/ffprobe.json`. Watch `portrait.mp4`
-   at 1× for coordination, reflection stability, blink distortion, glyph
-   shimmer and the final hold. Playback example:
+Open `runtime/evaluation/runs/<label>/index.json`. Each numbered folder
+has a `report.json` with settings, measurements, timing, warnings and any
+failure. Match photos across runs by SHA-256. Count duplicate files once,
+count people separately and include rejected photos in the totals.
+
+## Review each result
+
+1. Start with `overview.png`. Compare `upright.png`, `landmarks.png`,
+   `crop.png` and `static.png` at full size. In the overlay, cyan marks
+   the eye boxes, yellow the lids, green the irises, orange the brows and
+   white the crop. Reject clipped or misplaced contours even if detection passed.
+2. Compare `trajectory.png` and `trajectory.csv`. They show the horizontal
+   shifts the renderer requested in output pixels. They don't track pupils.
+3. Check `decoded/contact.png`, the shot sheets, decoded frames and
+   `decoded/ffprobe.json`. Watch `portrait.mp4` at normal speed. Look for
+   eyes moving out of sync, shifting reflections, a distorted blink, flickering
+   characters or movement during the final hold.
 
 ```powershell
 .\runtime\ffplay.exe -autoexit -noframedrop runtime/evaluation/runs/trial-01/001/portrait.mp4
 ```
 
-7. Enter pass, fail or uncertain with notes in the private `review.json`.
-   Leave unobserved criteria unreviewed. A verified movie stays pending until
-   a viewer explicitly accepts it. `report.json` records settings, input
-   characteristics, geometry, stage results, warnings, elapsed time and
-   failures. Missing consent stops before decoding. Rejected samples retain
-   evidence only through the last completed step. A technical failure needs
-   diagnosis separately from a poor source. Compare visual acceptance by
-   framing and characteristics; do not draw conclusions from sparse groups.
+Record `pass`, `fail` or `uncertain` with notes in `review.json`. Leave
+anything you didn't check as `unreviewed`. A successful decode still needs
+visual review. For rejected photos, inspect the last completed step.
+Report software failures separately from problems with the photo.
 
-The ignored `runtime/` tree contains personal material including original
-input copies, metadata and geometry. No automatic deletion: remove the
-relevant inbox files, sidecars and run directories after authorised review.
-Do not publish the soundtrack, movies or private reports.
+**Delete private files after review.** Git ignores `runtime/`, but the
+script doesn't clean it up. Remove the photos, JSON files and run folders.
+Never publish private photos, soundtracks, videos or reports.
 
-## Historical transformations of the same source
+## What I tested
 
-One consented two-eye close-up, **zero independent full faces**. Four positive
-stress cases and one negative crop came from the same JPEG. The results say
-little about other people. No external photographs were sourced. The private
-`runtime/private-reference/variants.png` contains photographic overlays and
-ASCII samples in the row order below, excluding the rejected crop.
+I tested one close-up and five variations of that same photo. This doesn't
+measure how often detection works on different people or full faces.
 
-|Input|Weaker cascade margin|Crop|
-|---|---:|---|
-|Original|3.58|right edge|
-|Contrast ×0.68, offset +12|3.80|right edge|
-|Half resolution|3.93|right edge|
-|Horizontal reflection|3.32|left edge|
-|5° rotation about centre|4.05|right edge|
-|Single-eye crop|no pair|rejected|
+| Input | Weaker eye's cascade margin | Crop |
+| --- | ---: | --- |
+| Original | 3.58 | Right edge |
+| Contrast ×0.68, offset +12 | 3.80 | Right edge |
+| Half resolution | 3.93 | Right edge |
+| Mirrored | 3.32 | Left edge |
+| Rotated 5° | 4.05 | Right edge |
+| Single-eye crop | No pair | Rejected |
 
-Five paired detections used the cascade followed by a padded landmark pass.
-The score is a classifier margin, not a probability of correct landmark
-placement. Direct face detections expose no numeric score in this pipeline.
-Both iris centres fell inside the visible dark disks. The model locates the
-iris; it does not independently fit a pupil or measure reflection accuracy.
-The softer eye has less distinct lashes and a less certain outer corner.
-In the dimmed sample the pupil boundary is especially hard to distinguish.
-The half-size input retains the bright reflections but loses fine lash detail.
-Mirroring reverses the size asymmetry; rotation brings the iris centres
-closer to level. The crop touches a source edge in all five cases; hair and
-some brow context end at the frame. Neither eye is cut through.
+The margin is a classifier score, not a probability. Direct face detection
+doesn't return a score here. The model locates the iris but doesn't measure
+the pupil or reflections separately.
 
-The original received full video evaluation. For each derived case the
-glance, partial blink and late correction were rendered individually (61,
-108, 243). Both eyes remain legible and the partial blink covers the upper
-iris. These stills do not test temporal stability or independent video
-exports. Synthetic tests vary aperture and iris radius independently.
+The original video matched the command-line render byte for byte. The
+crop reached the brow without cutting either eye. For the four accepted
+variations I checked frames 61, 108 and 243. Those stills show the glance,
+partial blink and late correction, but can't show flicker over time.
 
-Remaining assumptions: roughly frontal open eyes, modest roll, sufficient
-contrast, one plausible pair, a crop width up to 2.12 times eye separation
-and a nominal 56% eye line. The close-up detector still uses a fixed range
-of box sizes and padding ratios. Lid curves assume single-valued upper and
-lower margins. Motion uses a 2D approximation; oblique gaze, glare, glasses,
-heavy makeup, occlusion and unusual lash or eye shapes remain unvalidated.
-The 45-source-pixel minimum eye width and travel limits are conservative
-heuristics. Test each new consented input through the entire video pipeline,
-including rejected inputs, before relaxing them. No cross-person success
-rate or public readiness can be inferred here.
+The renderer expects one roughly frontal pair of open eyes, modest tilt
+and enough contrast. It uses a 45-pixel minimum eye width, a crop up to
+2.12 times the eye separation and a nominal 56% eye line. Before relaxing
+the crop or motion limits, test full videos across different people,
+lighting, angles, glasses and obstructions. Include previously rejected inputs.

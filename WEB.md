@@ -7,21 +7,18 @@ For the Windows app, see the [main README](README.md).
 
 ## Make a portrait
 
-Choose a clear front-facing photograph or a close-up with both eyes in
-focus. The Photo Guide has five examples. Drop a JPEG, PNG or WebP into
-the studio, check the preview and press **Create Video**. The photograph
-stays in the browser until you press that button.
+Drop a JPEG, PNG or WebP into Studio. Check that both eyes are in focus.
+Your photo stays in the browser until you press **Create Video**.
 
-The page shows the processing stage and the number of frames rendered.
-You can reload the same tab while the worker runs. When the film is ready,
-play it or download the MP4. **Create Another** deletes the previous result.
-Results expire after 30 minutes by default.
+You can reload the same tab to check progress. Play or download the MP4
+before clicking **Create Another**, which deletes the previous result.
+Videos expire after 30 minutes by default.
 
 ## Run locally
 
-The tested setup is Windows x64, Python 3.15, Node.js 26 with npm, Consolas
-Bold installed, and FFmpeg 9.1 with `libx264` and AAC. Put `ffmpeg` and
-`ffprobe` on PATH or their executables in `runtime/`. From PowerShell:
+I used Windows x64, Python 3.15, Node.js 26 with npm, Consolas Bold and
+FFmpeg 9.1 with `libx264` and AAC. Put `ffmpeg` and `ffprobe` on `PATH`
+or copy both executables into `runtime/`. Run this in PowerShell:
 
 ```powershell
 git clone https://github.com/lavish306/ascii-eyes.git
@@ -39,10 +36,9 @@ The model SHA-256 must be
 `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`.
 Detection checks it before opening the model.
 
-Start the API after the build completes. It serves the static frontend and
-calculates the Content Security Policy for that build. Restart it after
-rebuilding. The public checkout contains no music, so use silent mode in
-both terminals.
+Start the API after the build finishes. Restart it after each rebuild so
+the Content Security Policy matches the files it serves. I don't include
+music in the repository, so turn audio off in both terminals.
 
 ```powershell
 $env:EYES_ENV='development'
@@ -67,49 +63,37 @@ the web server, use the included front-facing example and an unused filename:
 
 ## How it works
 
-The Next.js frontend draws the interactive demo on Canvas. FastAPI checks
-the upload and reserves a job in SQLite. A separate Python worker uses
-MediaPipe and OpenCV to locate the eyes and check the eyelid and iris
-geometry. It measures each glyph's ink coverage and stroke direction,
-then chooses characters for the changing light and contours in each frame.
+Next.js draws the demo on Canvas. FastAPI checks the upload and queues it
+in SQLite. A Python worker uses MediaPipe and OpenCV to find the eyes.
+It picks characters by matching their ink coverage and stroke direction
+to the light and edges in each frame.
 
-Six seconds of assembling type lead into five shots over nine seconds.
-FFmpeg joins the two independently encoded segments, adds one continuous
-soundtrack if enabled, and checks timing and decoding before release.
-The result is 450 frames at 1920 × 1080, 30 fps, H.264 yuv420p. Sound is
-stereo AAC at 44.1 kHz; silent files contain only video.
+The portrait forms over six seconds. Five shots follow over nine seconds.
+FFmpeg joins both parts and adds music if enabled. The worker checks timing
+and decodes the result before making it available.
+
+The MP4 has 450 frames at 1920 × 1080, 30 fps, H.264 yuv420p.
+Audio is optional: stereo AAC at 44.1 kHz.
 
 ## Limits and privacy
 
-- **Local development:** unlimited generations. No creation quota or timer.
-  One worker renders at a time. The queue, upload size, memory, time and
-  disk limits still protect the machine.
-- **Production:** three admissions per source IP in a rolling 15 minutes.
-  People on the same network may share that IP. A fourth request receives
-  HTTP 429 and a countdown. Rejected uploads take no slot. Queued jobs
-  reserve one; failures release it. Cancellation keeps the reservation
-  until its original expiry. Retrying the same job with its key is free.
-- Still images only: up to 20 MiB, 16 megapixels, 48–8192 pixels per side.
-  Hair, heavy shadows, tightly clipped brows or a steep angle can prevent
-  reliable movement even when the eyes are visible.
-- Inputs are removed after decoding or by cleanup. The service keeps
-  temporary results in private storage. Treat signed links as private
-  until they expire. There is no gallery, face identification or training.
+- Use a still image up to 20 MiB and 16 megapixels, with each side between
+  48 and 8192 pixels. Avoid heavy shadows, steep angles and cropped brows.
+- Development and test runs have no generation quota. Production allows
+  three accepted jobs per IP in any 15 minutes. People on the same network
+  may share this limit. See [how the queue works](DEPLOYMENT.md#limits-and-operations).
+- The server deletes uploads after decoding or during cleanup. It stores
+  results temporarily. Keep signed links private until they expire.
+  The studio doesn't publish photos, identify people or train on uploads.
 
 ## Configuration and hosting
 
-[`.env.example`](.env.example) lists the settings. Supply backend values as
-process environment variables. Python does not load that file automatically.
-`NEXT_PUBLIC_*` values are public and fixed at build time.
+[`.env.example`](.env.example) lists the settings. Set backend values in
+the process environment. Python doesn't read this file automatically.
+`NEXT_PUBLIC_*` values are visible to visitors and fixed at build time.
+Never put secrets there.
 
-Feedback is optional. It appears when server-side SMTP delivery is
-configured. Messages go to a fixed inbox without being saved in the job
-database. For audio, supply a recording you have permission to use and
-configure its title and credits.
-
-See [deployment instructions](DEPLOYMENT.md) for HTTPS, trusted proxy
-settings, storage, email, sound and the production checklist. Hosting
-requires the API, worker and a shared private disk on one machine.
+The [deployment guide](DEPLOYMENT.md) covers HTTPS, storage, email and music.
 
 ## Tests
 
@@ -120,13 +104,15 @@ With the model installed and the web studio running:
 npm --prefix frontend test
 ```
 
-Playwright uses installed Chrome. Some tests require private media and
-skip when it is absent. `REFERENCE_MP4` selects the original authorised
-audio source for extraction tests. Set `EYES_QA_MOVIE` to an absolute path
-to the approved fixture's assembled export for full browser playback and
-byte comparison. `python -m scripts.check_continuity <movie.mp4>` also
-requires the private master and `runtime/private-reference/refined.mp4`.
-The separate HTTPS quota test is described in the deployment guide.
+Playwright uses installed Chrome. Some tests skip when private files are missing.
+
+- `REFERENCE_MP4` selects the authorised source video for audio extraction tests.
+- Set `EYES_QA_MOVIE` to the absolute path of the reference export to test
+  browser playback and compare the downloaded bytes.
+- `python -m scripts.check_continuity <movie.mp4>` needs the private audio
+  master and `runtime/private-reference/refined.mp4`.
+- See the [HTTPS quota test](DEPLOYMENT.md#test-the-production-limit) and
+  [photo evaluation guide](GENERALISATION.md) for the other checks.
 
 ## Licence
 

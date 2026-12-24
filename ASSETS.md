@@ -1,30 +1,33 @@
-# Artwork and third-party materials
+# Artwork, fonts and music
 
 The [MIT licence](LICENSE) covers the original code by Lavish Sharma.
-It does not grant rights to the visual assets, fonts, model weights, music
-or third-party software.
+It does not grant rights to the artwork, fonts, model weights, music or
+third-party software.
 
-The project owner has confirmed permission to distribute the following
-website assets in this repository: the five AI-generated guide portraits
-(`frontend/public/guide-0.jpg` through `guide-4.jpg`), the derived ASCII
-grids (`frontend/app/portrait.json`), emblem, favicon, About illustration,
-social card and `docs/studio.webp`. The three `docs/windows-*.webp`
-screenshots show the native app using those same public examples.
-These retain their separate rights.
-Contact the owner before reusing the artwork outside the project.
+## Artwork
 
-Instrument Serif and Manrope are provided through Fontsource. Their
-[Instrument Serif](frontend/public/instrument-serif-license.txt) and
-[Manrope](frontend/public/manrope-license.txt) SIL Open Font Licence
-notices are included. The renderer uses a locally installed Consolas Bold;
-no Microsoft font file is distributed.
+I have permission to share these files in this repository:
 
-The web studio installs the MediaPipe face landmark model, OpenCV and
-FFmpeg separately. The Windows installer bundles these tools, Python,
-Qt, PySide6 and the OFL fonts Instrument Serif, Manrope and IBM Plex Mono.
-See [Windows notices](desktop/NOTICES.md) for their terms and credits.
-The installer includes licence texts in `licenses` and `_internal/licenses`.
+- The five AI-generated Photo Guide portraits (`frontend/public/guide-0.jpg`
+  through `guide-4.jpg`) and their [ASCII grids](frontend/app/portrait.json).
+- The emblem, favicon, About illustration and social card in [frontend/public](frontend/public).
+- The [web studio screenshot](docs/studio.webp). The three Windows screenshots
+  in the [README](README.md) use the same public examples.
 
-The private soundtrack, source videos, personal photographs, user exports
-and evaluation fixtures are excluded. A track title or credit
-does not confer permission to distribute a recording or embed it in exports.
+Please contact me before reusing the artwork outside this project.
+
+## Fonts and software
+
+I use Fontsource for the web fonts. The SIL Open Font Licence notices are
+included for [Instrument Serif](frontend/public/instrument-serif-license.txt)
+and [Manrope](frontend/public/manrope-license.txt). The renderer uses Consolas
+Bold when installed. I don't distribute Microsoft font files.
+
+The web setup installs the MediaPipe model, OpenCV and FFmpeg separately.
+The [Windows notices](desktop/NOTICES.md) cover the bundled software and fonts.
+
+## Music and private files
+
+I keep the soundtrack, reference videos, personal photos, exports and private
+test files out of the repository. A song credit doesn't give you permission
+to distribute the recording or use it in exported videos.
