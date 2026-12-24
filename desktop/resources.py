@@ -16,6 +16,7 @@ TOOLS = {
     "ffprobe.exe":"df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08",
 }
 DOWNLOADS = [
+    ("fonts/InstrumentSerif-Italic.ttf",FONTS+"instrumentserif/InstrumentSerif-Italic.ttf","08939b8bdf534afec24ae0ef5e03f948940cd9a8fe08e7fecbad040e62327385"),
     ("fonts/IBMPlexMono-Bold.ttf",FONTS+"ibmplexmono/IBMPlexMono-Bold.ttf","ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be"),
     ("licenses/IBM-Plex-Mono.txt",FONTS+"ibmplexmono/OFL.txt","7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"),
     ("fonts/InstrumentSerif-Regular.ttf",FONTS+"instrumentserif/InstrumentSerif-Regular.ttf","498efd461f6ddfcb7a111bf9a565709d2085d48201d501ead960d93e84ffbb88"),

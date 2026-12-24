@@ -6,12 +6,17 @@ import pefile
 folder=Path("runtime/desktop-dist/ASCII EYES")
 files=[p for p in folder.rglob("*") if p.is_file()]
 names={p.name.lower() for p in files}
-required={"haarcascade_eye.xml","haarcascade_eye_tree_eyeglasses.xml",
+required={"website.json","qwebp.dll","instrumentserif-italic.ttf",
+          "haarcascade_eye.xml","haarcascade_eye_tree_eyeglasses.xml",
           "ascii eyes.exe","python315.dll","qwindows.dll","ffmpegmediaplugin.dll",
           "qt6widgets.dll","qt6multimedia.dll","libmediapipe.dll","face_landmarker.task",
           "ffmpeg.exe","ffprobe.exe","ibmplexmono-bold.ttf","manrope.ttf",
           "instrumentserif-regular.ttf","gpl-3.0.txt","lgpl-3.0.txt","notices.md"}
 missing=required-names
+public=folder/"_internal/frontend/public"
+for name in ["mark.webp","study.webp"]+[f"guide-{i}.jpg" for i in range(5)]:
+    if (public/name).read_bytes()!=(Path("frontend/public")/name).read_bytes():
+        sys.exit("Unexpected website asset: "+name)
 for p in files:
     if p==folder/"_internal/certifi/cacert.pem":
         import certifi
@@ -23,7 +28,8 @@ for p in files:
         if any(term in raw for term in (b"clearcut",b"play.googleapis.com",b"wininet.dll",b"winhttp.dll",b"ws2_32.dll")):
             sys.exit("Unexpected network support in the desktop detector. Review before release.")
     if p.suffix.lower() in (".mp4",".m4a",".sqlite",".key",".env",".log",".ps1",".pem") or \
-            "webengine" in p.name.lower() or p.name.startswith("guide-"):
+            "webengine" in p.name.lower() or (p.suffix.lower()==".jpg" and
+            p not in [public/f"guide-{i}.jpg" for i in range(5)]):
         sys.exit(f"Unexpected file in bundle: {p}")
     if p.suffix.lower() not in (".exe",".dll",".pyd"):
         continue

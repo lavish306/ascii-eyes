@@ -23,6 +23,13 @@ version=VSVersionInfo(
 icon=str(root/"frontend/public/favicon.ico")
 assets=root/"runtime/desktop-assets"
 datas=[(icon,"frontend/public"),(str(root/"frontend/app/portrait.json"),"frontend/app")]
+from desktop.content import website
+import json
+copy_path=assets/"website.json"
+copy_path.write_text(json.dumps(website(root)),encoding="utf8")
+datas.append((str(copy_path),"."))
+for name in ["mark.webp","study.webp"]+[f"guide-{i}.jpg" for i in range(5)]:
+    datas.append((str(root/"frontend/public"/name),"frontend/public"))
 from desktop.resources import DOWNLOADS,TOOLS
 for name in ([item[0] for item in DOWNLOADS]+["runtime/"+n for n in TOOLS]+
              ["licenses/instrument-serif-license.txt","licenses/manrope-license.txt"]):
@@ -35,6 +42,8 @@ a=Analysis([str(root/"desktop/launch.py")],pathex=[str(root)],
     excludes=["tkinter","pytest","IPython","fastapi","uvicorn","PySide6.QtWebEngineCore",
               "PySide6.QtWebEngineWidgets","PySide6.QtWebEngineQuick","PySide6.QtPdf","PySide6.QtQml",
               "PySide6.QtQuick","PySide6.QtQuickWidgets","PySide6.QtMultimediaQuick"])
+# Keep upstream plotting examples out of the audited tree as well as Setup.
+a.datas=[entry for entry in a.datas if not {"sample_data","plot_directive"}.intersection(Path(entry[0]).parts)]
 pyz=PYZ(a.pure)
 exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name="ASCII EYES",icon=icon,version=version,
         console=False,debug=False,strip=False,upx=False)

@@ -34,6 +34,16 @@ inference runtimes may return slightly different coordinates. Do not
 assume byte-identical results across computers. The desktop app includes
 no private reference files. Audio is optional: the selected recording
 is decoded locally to a 15-second stereo WAV, then muxed once as AAC.
+Only the fingerprinted recording has its measured 72 ms lead trimmed.
+The default file is user-supplied, outside the installation directory.
+`%LOCALAPPDATA%\ASCII EYES\studio.ini` holds the format, bundled or
+system typeface choice and column count. No photos, custom file paths,
+email addresses or usage history are stored in preferences.
+
+The build copies the approved five guide images, emblem and About
+illustration, and extracts the website's static captions, prompt and story
+into `website.json`. It needs neither Node nor a running website. The
+installer audit checks each packaged picture against the original.
 
 ## Build on Windows x64
 

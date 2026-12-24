@@ -1,64 +1,58 @@
-# ASCII EYES 1.0.0 Windows release candidate
+# ASCII EYES Desktop 1.1.0 — Windows test report
 
-Tested 23–24 December 2026 on Windows 10 Pro x64, build 19045.
-The host already contained development tools. The build used a fresh
-Python 3.15 virtual environment, PyInstaller 6.22.3, PySide6 6.12.1
-and Inno Setup 7.1.1. The installed application ran with only the
-Windows and System32 directories on its initial PATH.
+24 December 2026 · Windows 10 Pro x64, build 19045
 
-**Installer:** `ASCII-EYES-Setup.exe`, 195,726,827 bytes.
-Verified SHA-256:
-`fc616eb9f56faaefa93939e73fc38be9fc7fd54cdb9f44fe658a6c39f8d45a9b`.
-The installer is unsigned. Windows Defender's local custom scan reported
-no threats. This is not a guarantee about other scanners or SmartScreen.
+**Local release candidate:** `ASCII-EYES-Setup.exe` (196,913,420 bytes)
 
-## Passed
+SHA-256: `e16855ebce1e248ab6156f4124c89d87d040b49e8c542f41462e66691088b2c5`
 
-- Pinned dependency installation, package consistency, four desktop
-  checks, native import audit and SHA-256 sidecar comparison.
-- Silent per-user installation with optional desktop shortcut enabled.
-  All 1,149 installed payload files matched the build. The final installer
-  excludes Matplotlib sample datasets and documentation examples.
-- Launch via Start Menu shortcut, native file picker, eye detection on
-  the private reference, 1920 × 1080 PNG creation, 15-second silent MP4,
-  playback through 0:15, pause/resume, Save As to selected paths and
-  restart via desktop shortcut. Windows UI Automation operated the controls.
-- FFprobe and full decode verified 450 frames, 30 fps, H.264 yuv420p.
-  All 450 decoded frames matched the verified assembled export exactly,
-  including the 270 previously approved frames. Consolas Bold was available.
-  Original private video and soundtrack hashes remained unchanged.
-- Uninstall exited successfully. Application, shortcuts and uninstall
-  registration were removed. The original and both saved outputs retained
-  their hashes. The test installation was left uninstalled.
-- The same frozen binaries before excluding the sample files also passed
-  cancellation at frame 95, encoder termination, temporary cleanup and a
-  15-second video with a local synthetic tone. One AAC stream started at
-  zero, had signal in every second and accompanied 450 matching frames.
-- Source smoke test: IBM Plex Mono still, cancellation, silent render,
-  playback controls, byte comparison on export and full decode.
-- Web regression: 85 Python tests passed, one independent consented
-  full-face fixture unavailable. All 23 Playwright tests passed in two
-  groups, including the isolated HTTPS quota test. The running web API
-  predated the desktop changes; the renderer and Python tests ran from
-  the current source.
+## Verified
 
-## Issues found and corrected
+- The PyInstaller and Inno Setup build completed with 1,158 payload files.
+  The SHA-256 sidecar matched the installer. A local Windows Defender
+  custom scan reported no threats. The build is unsigned.
+- The packaged executable launched directly from the build directory
+  with only Windows and System32 on its initial PATH. Windows UI Automation
+  exercised navigation, the native file dialogs, a real render, preview,
+  replay, Save As, replacing the track with a local WAV, removing it and
+  restoring Ruposh. The user's open V1.0 installation was left untouched.
+- Five packaged JPEGs, the logo and About illustration matched the website
+  files byte for byte. The guide reads the original captions and prompt.
+  The package contains no private audio, video or personal photos.
+- The default soundtrack was a separate, fingerprint-verified local copy.
+  FFprobe and full decode verified one 1920 × 1080, 30 fps H.264 yuv420p
+  video and one stereo 44.1 kHz AAC stream. Both began at zero and lasted
+  15 seconds. All 450 frames matched the verified assembled export, including
+  all 270 frames of the approved nine-second sequence. Minimum aligned audio
+  correlation across 150 consecutive 100 ms windows was 0.99335.
+  The original reference video and master hashes remained unchanged.
+- The native source smoke test checked startup, page switching, guide
+  labels, image proportions and classifications, preview sizes at 800 × 480,
+  1180 × 700 and 1440 × 850, file selection, simulated Qt drag-and-drop,
+  still generation with IBM Plex Mono, PNG and MP4 export, existing-file
+  protection, worker cancellation and cleanup. It verified session track
+  persistence, rejection of an incorrectly named default, actual Qt audio
+  buffers, pause, resume, seek, replay, and preference recovery in a new
+  window. A separate pair of Python processes also saved and reloaded
+  the format, font and column count. Audio output was checked programmatically.
+- Desktop checks: 4 passed. Python regression suite: 85 passed, 1 skipped
+  because an independent consented full-face fixture was absent. Playwright:
+  23 passed including the production quota test. No web code changed.
 
-Early builds encountered a Qt method collision, a missing Qt bootstrap,
-Windows pipe closure after the worker finished, and missing OpenCV cascade
-files. Integration checks also caught unneeded cross-platform audio files.
-MediaPipe 0.10.32 changed landmark measurements, so it was rejected.
-The 0.10.33 Windows build matched the web detector's landmarks on the
-three comparison photos. The package check rejects known uploader markers
-and common networking imports in its detector DLL.
+## Corrections during testing
 
-## Unverified and publication blockers
+The first guide layout allocated zero height to the photos. The corrected
+layout was inspected and image geometry is now asserted. A cancellation
+test found that Windows could retain an encoder handle briefly; cleanup
+now retries in the background. The final test passed. The inventory audit
+also caught an upstream Matplotlib sample photo. Example data is now
+excluded before the audit.
 
-No fresh Windows VM or Sandbox was available. Windows 11, machines without
-developer software, a physically disconnected network, non-ASCII profile
-paths, the interactive installer wizard and SmartScreen remain unverified.
-No TCP/UDP connections were observed in process snapshots; these snapshots
-do not establish network isolation. The installed test used a local tone,
-without a subjective listening review. Complete third-party source and
-redistribution checks in the [build guide](README.md) before publication.
-No installer was uploaded to GitHub Releases.
+## Not verified
+
+V1.1 installation, upgrade, shortcuts and uninstall were not run on this
+host because V1.0 was open. [V1.0 results](TEST-REPORT-1.0.md) are separate.
+No clean machine, disconnected-network test, Windows 11 run, subjective
+speaker review or SmartScreen check was available.
+Public distribution remains on hold pending the licensing and clean-machine
+checks in the [build guide](README.md). Nothing was published.

@@ -14,8 +14,9 @@ The native Windows edition is in release testing. When approved,
 There is no public installer yet. See the [Windows instructions](desktop/RELEASE.md)
 and [desktop build guide](desktop/README.md).
 
-The desktop app works on local files, with no account or generation quota.
-It saves stills as PNG and movies as MP4. The remaining instructions on
+Desktop 1.1 includes Studio, Photo Guide and About. It works on local
+files, with no account or generation quota. Save stills as PNG and movies
+as MP4. Music is supplied separately. The remaining instructions on
 this page cover the web studio.
 
 ## Make a portrait

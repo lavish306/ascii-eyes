@@ -5,8 +5,21 @@ import os
 from pathlib import Path
 import subprocess
 import wave
+import hashlib
 
 from backend.app.config import EXPORT_SECONDS, Problem, Theme
+
+
+def is_ruposh(path):
+    """Identify the locally supplied recording by content, never its filename."""
+    try:
+        if not path or not path.is_file() or path.stat().st_size>20*1024**2:
+            return False
+        with path.open("rb") as stream:
+            return hashlib.file_digest(stream,"sha256").hexdigest()==(
+                "c9b2593208982699df7857f4e0fcc7b846efcb2fc96b8b0b9e09b3f28dce515a")
+    except OSError:
+        return False
 
 
 def contain_children():
@@ -30,8 +43,9 @@ def soundtrack(source, target, ffmpeg):
     if not fmt or not source.is_file():
         raise Problem("track", "Choose a local MP3, M4A, WAV or FLAC file.")
     try:
+        onset=["-ss","0.072"] if is_ruposh(source) else []
         subprocess.run([ffmpeg,"-nostdin","-v","error","-protocol_whitelist","file",
-                        "-f",fmt,"-i",source,"-map","0:a:0","-vn","-t",str(EXPORT_SECONDS),
+                        "-f",fmt,"-i",source,*onset,"-map","0:a:0","-vn","-t",str(EXPORT_SECONDS),
                         "-ar","44100","-ac","2","-c:a","pcm_s16le","-n",target],
                        check=True,timeout=45,stdin=subprocess.DEVNULL,
                        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
@@ -69,7 +83,8 @@ def render_job(pipe, folder, source, video, font, columns, music):
         else:
             progress("detecting")
             run(source,folder/"portrait.png",Theme(font=font,columns=columns))
-        pipe.send(("ready",0))
+        # make_video returns only after FFprobe stream and timing checks and a full decode.
+        pipe.send(("ready",bool(video and music)))
     except Problem as exc:
         pipe.send(("error","Missing or damaged face model. Reinstall ASCII EYES."
                    if exc.code=="model" else str(exc)))
